@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id                   String      @id @default(cuid())
+  name                 String
+  apiKeyHash           String
+  stripeCustomerId     String?     @unique
+  stripeSubscriptionId String?     @unique
+  plan                 String      @default("starter")
+  createdAt            DateTime    @default(now())
+  events               Event[]
+  staffUsers           StaffUser[]
+  auditLogs            AuditLog[]
+}
+
+model Event {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  eventDate      DateTime
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  tickets        Ticket[]
+  auditLogs      AuditLog[]
+}
+
+model Ticket {
+  id            String       @id @default(cuid())
+  eventId       String
+  event         Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  externalId    String       @unique
+  verifyToken   String       @unique
+  attendeeName  String
+  attendeeEmail String?
+  attendeePhone String?
+  status        TicketStatus @default(NOT_USED)
+  checkedInAt   DateTime?
+  payloadHash   String
+  createdAt     DateTime     @default(now())
+  auditLogs     AuditLog[]
+}
+
+model StaffUser {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  passwordHash   String
+  role           StaffRole     @default(STAFF)
+  isActive       Boolean       @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@unique([organizationId, email])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  eventId        String?
+  event          Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  ticketId       String?
+  ticket         Ticket?      @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  actorType      ActorType
+  actorId        String?
+  action         String
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([eventId, createdAt])
+}
+
+enum TicketStatus {
+  NOT_USED
+  USED
+  BLOCKED
+}
+
+enum StaffRole {
+  ADMIN
+  STAFF
+}
+
+enum ActorType {
+  SYSTEM
+  API_KEY
+  STAFF
+}

@@ -1,0 +1,12 @@
+﻿# root
+.DS_Store
+Thumbs.db
+
+# backend
+backend/node_modules
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# logs
+*.log

@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scanner Staff - Event QR</title>
+  <link rel="stylesheet" href="/public/scanner.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <h1>Scanner Staff</h1>
+      <p class="muted">Connexion agent puis scan du QR ticket.</p>
+
+      <div class="grid" id="loginBox">
+        <input id="orgId" placeholder="Organization ID" />
+        <input id="email" placeholder="Email staff" />
+        <input id="password" type="password" placeholder="Mot de passe" />
+        <button id="loginBtn">Connexion</button>
+      </div>
+
+      <div class="grid hidden" id="scanBox">
+        <video id="video" playsinline autoplay></video>
+        <div class="row">
+          <button id="startScanBtn">Demarrer scan</button>
+          <button id="stopScanBtn" class="secondary">Arreter</button>
+        </div>
+        <input id="manualTicket" placeholder="Saisir Ticket ID (ex: EVT-1234ABCD)" />
+        <button id="manualCheckinBtn">Check-in manuel</button>
+      </div>
+
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <script src="/public/scanner.js"></script>
+</body>
+</html>
